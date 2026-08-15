@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ثبت سفارش | NexaMart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-1: #EAF4FE;
+    --white: #FFFFFF;
+    --blue: #1E7FE0;
+    --blue-dark: #0F5FC0;
+    --blue-deep: #0B3B7A;
+    --ink: #10233F;
+    --ink-dim: #5A7291;
+    --line: rgba(15,95,192,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:linear-gradient(180deg, var(--white) 0%, var(--sky-1) 35%, var(--white) 65%, var(--sky-1) 100%);
+    color:var(--ink); font-family:'Vazirmatn', sans-serif; line-height:1.7;
+    min-height:100vh;
+  }
+  a{color:inherit; text-decoration:none;}
+  a:focus-visible, button:focus-visible, input:focus-visible{ outline:2px solid var(--blue-dark); outline-offset:3px; border-radius:4px; }
+
+  header{ border-bottom:1px solid var(--line); background:rgba(234,244,254,0.8); }
+  header .wrap{ max-width:640px; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; height:64px; }
+  .logo{ font-weight:900; font-size:1.1rem; display:flex; align-items:center; gap:10px; color:var(--blue-deep); }
+  .logo-mark{ width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg, var(--blue), var(--blue-dark)); box-shadow:0 0 14px rgba(30,127,224,0.5); }
+  .back-link{ font-size:0.88rem; color:var(--blue-dark); }
+
+  main{ max-width:560px; margin:0 auto; padding:48px 24px 80px; }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-family:'JetBrains Mono', monospace;
+    font-size:0.75rem; color:var(--blue-dark); border:1px solid var(--line); padding:6px 14px;
+    border-radius:999px; background:#fff;
+  }
+  h1{ font-size:1.8rem; font-weight:900; margin:20px 0 8px; color:var(--blue-deep); }
+  main > p.lead{ color:var(--ink-dim); margin-bottom:32px; }
+
+  .plan-badge{
+    display:inline-flex; align-items:center; gap:8px;
+    background:#fff; border:1.5px solid var(--blue); border-radius:999px;
+    padding:8px 18px; font-weight:700; font-size:0.92rem; color:var(--blue-deep);
+    margin-bottom:32px;
+  }
+
+  .card{ background:#fff; border:1.5px solid var(--line); border-radius:20px; padding:28px; margin-bottom:20px; }
+  .card h3{ font-size:1rem; font-weight:900; color:var(--blue-deep); margin-bottom:14px; }
+
+  .wallet-box{ background:var(--sky-1); border:1.5px dashed var(--blue); border-radius:14px; padding:16px; }
+  .wallet-box .label{ font-size:0.76rem; color:var(--ink-dim); margin-bottom:8px; font-family:'JetBrains Mono', monospace; }
+  .wallet-row{ display:flex; align-items:center; gap:10px; }
+  .wallet-addr{ font-family:'JetBrains Mono', monospace; font-size:0.82rem; color:var(--blue-dark); word-break:break-all; direction:ltr; text-align:left; flex-grow:1; }
+  .copy-btn{ background:#fff; border:1px solid var(--line); color:var(--ink); padding:7px 13px; border-radius:8px; font-size:0.78rem; font-family:'Vazirmatn'; cursor:pointer; flex-shrink:0; }
+  .copy-btn:hover{ border-color:var(--blue); }
+
+  .note{ margin-top:16px; padding:12px 16px; border-radius:12px; background:#FFF6E9; border:1px solid #F0D9AE; font-size:0.84rem; color:#7A5A16; }
+  .note strong{ color:#B4790A; }
+
+  .telegram-note{
+    margin-top:16px; padding:14px 16px; border-radius:12px;
+    background:#EAF6FF; border:1px solid var(--line); font-size:0.86rem; color:var(--blue-deep);
+    display:flex; align-items:center; gap:10px;
+  }
+
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:0.85rem; color:var(--ink-dim); margin-bottom:6px; font-weight:500; }
+  .field input{
+    width:100%; padding:13px 16px; border-radius:10px; border:1.5px solid var(--line);
+    background:#fff; font-family:'Vazirmatn'; font-size:0.95rem; color:var(--ink);
+  }
+  .field input:focus{ border-color:var(--blue); outline:none; }
+  .field input[readonly]{ background:var(--sky-1); color:var(--blue-deep); font-weight:700; }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:15px 28px; border-radius:12px; font-weight:700; font-size:0.98rem;
+    cursor:pointer; border:none; font-family:'Vazirmatn'; width:100%;
+    background:linear-gradient(90deg, var(--blue), var(--blue-dark)); color:#fff;
+    box-shadow:0 8px 24px rgba(30,127,224,0.28); transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); box-shadow:0 12px 30px rgba(30,127,224,0.38); }
+
+  .success{ display:none; text-align:center; padding:20px 0; }
+  .success.show{ display:block; }
+  .success .tick{ font-size:2.4rem; margin-bottom:12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo"><span class="logo-mark"></span> NexaMart</div>
+    <a class="back-link" href="index.html">← بازگشت به پلن‌ها</a>
+  </div>
+</header>
+
+<main>
+  <span class="eyebrow">ثبت سفارش</span>
+  <h1>یه قدم تا فعال‌سازی</h1>
+  <p class="lead">مبلغ رو واریز کن، فرم رو پر کن، فیش رو توی تلگرام برامون بفرست.</p>
+
+  <div class="plan-badge">🎯 <span id="plan-display">در حال بارگذاری...</span></div>
+
+  <div class="card">
+    <h3>واریز به کیف‌پول</h3>
+    <div class="wallet-box">
+      <div class="label">USDT — شبکه‌ی TRC20</div>
+      <div class="wallet-row">
+        <span class="wallet-addr" id="wallet">TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</span>
+        <button class="copy-btn" onclick="copyWallet()">کپی</button>
+      </div>
+    </div>
+    <div class="note"><strong>مهم:</strong> فقط از شبکه‌ی TRC20 واریز کن.</div>
+    <div class="telegram-note">
+      ✈️ بعد از واریز، عکس فیش رو <strong>فقط از طریق تلگرام</strong> برامون بفرست: <span style="direction:ltr; display:inline-block;">@yourusername</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>مشخصات سفارش</h3>
+    <form id="order-form" action="https://formsubmit.co/you@example.com" method="POST">
+      <input type="hidden" name="_subject" value="سفارش جدید سایت NexaMart">
+      <input type="hidden" name="_captcha" value="false">
+      <div class="field">
+        <label for="order-plan">پلن انتخابی</label>
+        <input type="text" id="order-plan" name="پلن" readonly>
+      </div>
+      <div class="field">
+        <label for="order-name">اسم</label>
+        <input type="text" id="order-name" name="اسم" placeholder="نام شما" required>
+      </div>
+      <div class="field">
+        <label for="order-phone">شماره تماس</label>
+        <input type="tel" id="order-phone" name="شماره_تماس" placeholder="۰۹xxxxxxxxx" required>
+      </div>
+      <div class="field">
+        <label for="order-telegram">آیدی تلگرام</label>
+        <input type="text" id="order-telegram" name="آیدی_تلگرام" placeholder="@yourid" required>
+      </div>
+      <div class="field">
+        <label for="order-tx">هش/شناسه‌ی تراکنش واریزی</label>
+        <input type="text" id="order-tx" name="شناسه_تراکنش" placeholder="txid واریز کریپتو" required>
+      </div>
+      <button type="submit" class="btn">ارسال سفارش</button>
+    </form>
+
+    <div class="success" id="success-msg">
+      <div class="tick">✅</div>
+      <p>سفارشت ثبت شد. فیش رو از طریق تلگرام برامون بفرست تا سریع‌تر فعالت کنیم.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const plan = params.get('plan') || 'پلن انتخاب‌نشده';
+  document.getElementById('plan-display').textContent = plan;
+  document.getElementById('order-plan').value = plan;
+
+  function copyWallet(){
+    const text = document.getElementById('wallet').textContent;
+    navigator.clipboard.writeText(text).then(()=>{
+      const btn = document.querySelector('.copy-btn');
+      const original = btn.textContent;
+      btn.textContent = 'کپی شد ✓';
+      setTimeout(()=>{ btn.textContent = original; }, 1800);
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexaMart | دسترسی آزاد به اینترنت</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-1: #EAF4FE;
+    --sky-2: #D6EBFC;
+    --white: #FFFFFF;
+    --blue: #1E7FE0;
+    --blue-dark: #0F5FC0;
+    --blue-deep: #0B3B7A;
+    --ink: #10233F;
+    --ink-dim: #5A7291;
+    --line: rgba(15,95,192,0.14);
+    --card: rgba(255,255,255,0.85);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:linear-gradient(180deg, var(--white) 0%, var(--sky-1) 35%, var(--white) 65%, var(--sky-1) 100%);
+    color:var(--ink);
+    font-family:'Vazirmatn', sans-serif;
+    line-height:1.7;
+  }
+  ::selection{ background:var(--blue); color:#fff; }
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 24px;}
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--blue-dark); outline-offset:3px; border-radius:4px;
+  }
+
+  /* ===== Header ===== */
+  header{
+    position:sticky; top:0; z-index:60;
+    backdrop-filter:blur(10px);
+    background:rgba(234,244,254,0.8);
+    border-bottom:1px solid var(--line);
+  }
+  header .wrap{display:flex; align-items:center; justify-content:space-between; height:68px;}
+  .logo{font-weight:900; font-size:1.2rem; display:flex; align-items:center; gap:10px; color:var(--blue-deep);}
+  .logo-mark{
+    width:22px; height:22px; border-radius:50%;
+    background:linear-gradient(135deg, var(--blue), var(--blue-dark));
+    box-shadow:0 0 16px rgba(30,127,224,0.5);
+  }
+  nav{display:flex; gap:30px; font-size:0.92rem; color:var(--ink-dim);}
+  nav a:hover{color:var(--blue-dark);}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:14px 28px; border-radius:12px;
+    font-weight:700; font-size:0.98rem; cursor:pointer; border:none;
+    font-family:'Vazirmatn'; transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  .btn-primary{
+    background:#fff;
+    color:var(--blue-dark); border:1.5px solid var(--blue);
+    box-shadow:0 8px 24px rgba(30,127,224,0.18);
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 30px rgba(30,127,224,0.28); background:var(--sky-1);}
+  .btn-outline{
+    background:#fff; color:var(--blue-dark); border:1.5px solid var(--blue);
+  }
+  .btn-outline:hover{background:var(--sky-2);}
+  .btn-text{background:transparent; color:var(--blue-dark); padding:10px 6px; text-decoration:underline;}
+
+  /* ===== AUTH GATE ===== */
+  #auth-gate{
+    display:none;
+    position:fixed; inset:0; z-index:100;
+    background:rgba(16,35,63,0.45); backdrop-filter:blur(4px);
+    align-items:center; justify-content:center;
+    padding:20px;
+  }
+  #auth-gate.open{display:flex;}
+  #auth-gate::before{
+    content:''; position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse 700px 400px at 15% 10%, rgba(30,127,224,0.14), transparent 60%),
+      radial-gradient(ellipse 600px 400px at 90% 90%, rgba(30,127,224,0.10), transparent 60%);
+    pointer-events:none;
+  }
+  .auth-card{
+    position:relative; z-index:1;
+    background:#fff; backdrop-filter:blur(8px);
+    border:1px solid var(--line); border-radius:24px;
+    padding:44px 38px; width:100%; max-width:400px;
+    box-shadow:0 20px 60px rgba(15,95,192,0.12);
+  }
+  .auth-card h2{font-size:1.5rem; font-weight:900; margin-bottom:8px; color:var(--blue-deep);}
+  .auth-card .sub{color:var(--ink-dim); font-size:0.9rem; margin-bottom:28px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:0.85rem; color:var(--ink-dim); margin-bottom:6px; font-weight:500;}
+  .field input{
+    width:100%; padding:13px 16px; border-radius:10px;
+    border:1.5px solid var(--line); background:#fff;
+    font-family:'Vazirmatn'; font-size:0.95rem; color:var(--ink);
+  }
+  .field input:focus{border-color:var(--blue); outline:none;}
+  .auth-card .btn{width:100%; margin-top:8px;}
+  .auth-switch{
+    margin-top:22px; padding-top:20px; border-top:1px solid var(--line);
+    text-align:center; font-size:0.9rem; color:var(--ink-dim);
+  }
+  #signup-form{display:none;}
+
+  /* ===== MAIN ===== */
+  .close-modal{
+    position:absolute; top:14px; left:14px;
+    background:none; border:none; font-size:1.3rem; color:var(--ink-dim); cursor:pointer;
+  }
+  .btn-nav-login{
+    background:linear-gradient(90deg, var(--blue), var(--blue-dark)); color:#fff;
+    padding:9px 20px; border-radius:999px; font-weight:700; font-size:0.88rem; border:none; cursor:pointer;
+    font-family:'Vazirmatn';
+  }
+
+  .hero-main{padding:80px 0 50px; text-align:center;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace; font-size:0.75rem; letter-spacing:0.05em;
+    color:var(--blue-dark); border:1px solid var(--line); padding:6px 14px; border-radius:999px;
+    background:#fff;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);}
+  h1{font-size:clamp(2rem,4.5vw,3rem); font-weight:900; margin:24px auto 16px; max-width:18ch; color:var(--blue-deep);}
+  .hero-main p{color:var(--ink-dim); max-width:50ch; margin:0 auto; font-size:1.05rem;}
+
+  section{padding:70px 0;}
+  .section-head{margin-bottom:44px; text-align:center;}
+  .section-head .tag{
+    font-family:'JetBrains Mono', monospace; font-size:0.75rem; color:var(--blue-dark);
+    letter-spacing:0.05em; display:block; margin-bottom:10px;
+  }
+  .section-head h2{font-size:clamp(1.5rem,3vw,2.1rem); font-weight:800; color:var(--blue-deep);}
+  .section-head p{color:var(--ink-dim); margin-top:10px;}
+
+  /* ===== Category tabs ===== */
+  .cat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px;}
+  .cat-card{
+    background:#fff; border:1.5px solid var(--line); border-radius:18px;
+    padding:26px 20px; text-align:center; cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .cat-card:hover{transform:translateY(-3px); border-color:var(--blue); box-shadow:0 12px 28px rgba(30,127,224,0.14);}
+  .cat-card .ic{
+    width:48px; height:48px; border-radius:14px; margin:0 auto 14px;
+    background:linear-gradient(135deg, var(--sky-2), #fff);
+    display:flex; align-items:center; justify-content:center; font-size:1.4rem;
+  }
+  .cat-card h4{font-size:1rem; font-weight:800; margin-bottom:4px;}
+  .cat-card p{font-size:0.82rem; color:var(--ink-dim);}
+
+  /* ===== Plan detail sections ===== */
+  .plan-section{
+    background:#fff; border:1.5px solid var(--line); border-radius:22px;
+    padding:36px 30px; margin-top:20px; scroll-margin-top:90px;
+  }
+  .plan-section h3{font-size:1.25rem; font-weight:900; color:var(--blue-deep); margin-bottom:4px;}
+  .plan-section .desc{color:var(--ink-dim); font-size:0.9rem; margin-bottom:26px;}
+  .tier-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  .tier{
+    border:1.5px solid var(--line); border-radius:14px; padding:20px 16px; text-align:center;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .tier:hover{border-color:var(--blue); background:var(--sky-1);}
+  .tier .t-name{font-size:0.85rem; color:var(--ink-dim); margin-bottom:10px; font-family:'JetBrains Mono', monospace;}
+  .tier .t-price{font-size:1.5rem; font-weight:900; color:var(--blue-deep); margin-bottom:2px;}
+  .tier .t-unit{font-size:0.75rem; color:var(--ink-dim); margin-bottom:16px;}
+  .tier .btn{width:100%; padding:10px; font-size:0.85rem;}
+  .users-note{
+    margin-top:22px; font-size:0.85rem; color:var(--blue-dark);
+    background:var(--sky-1); border:1px solid var(--line); border-radius:10px; padding:10px 16px;
+    display:inline-block;
+  }
+
+  /* ===== Payment (reused) ===== */
+  .pay-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:30px; align-items:start;}
+  .pay-card{background:#fff; border:1.5px solid var(--line); border-radius:20px; padding:30px;}
+  .pay-steps{list-style:none; counter-reset:step;}
+  .pay-steps li{counter-increment:step; display:flex; gap:16px; padding:18px 0; border-top:1px solid var(--line);}
+  .pay-steps li:first-child{border-top:none; padding-top:0;}
+  .pay-steps li::before{
+    content:counter(step); font-family:'JetBrains Mono', monospace; font-weight:700;
+    width:30px; height:30px; flex-shrink:0; border-radius:50%;
+    background:var(--sky-2); color:var(--blue-dark); display:flex; align-items:center; justify-content:center; font-size:0.85rem;
+  }
+  .pay-steps h4{font-size:0.98rem; margin-bottom:3px;}
+  .pay-steps p{color:var(--ink-dim); font-size:0.88rem;}
+  .wallet-box{background:var(--sky-1); border:1.5px dashed var(--blue); border-radius:14px; padding:18px; margin-top:6px;}
+  .wallet-box .label{font-size:0.78rem; color:var(--ink-dim); margin-bottom:8px; font-family:'JetBrains Mono', monospace;}
+  .wallet-row{display:flex; align-items:center; gap:10px;}
+  .wallet-addr{font-family:'JetBrains Mono', monospace; font-size:0.82rem; color:var(--blue-dark); word-break:break-all; direction:ltr; text-align:left; flex-grow:1;}
+  .copy-btn{background:#fff; border:1px solid var(--line); color:var(--ink); padding:7px 13px; border-radius:8px; font-size:0.78rem; font-family:'Vazirmatn'; cursor:pointer; flex-shrink:0;}
+  .copy-btn:hover{border-color:var(--blue);}
+  .note{margin-top:20px; padding:14px 16px; border-radius:12px; background:#FFF6E9; border:1px solid #F0D9AE; font-size:0.85rem; color:#7A5A16;}
+  .note strong{color:#B4790A;}
+
+  /* ===== Contact ===== */
+  .contact-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .contact-card{background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:24px; display:flex; align-items:center; gap:16px;}
+  .contact-icon{width:44px; height:44px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:var(--sky-1); color:var(--blue-dark); font-size:1.2rem;}
+  .contact-card h4{margin-bottom:2px;}
+  .contact-card span{color:var(--ink-dim); font-family:'JetBrains Mono', monospace; font-size:0.85rem; direction:ltr; display:inline-block;}
+
+  footer{border-top:1px solid var(--line); padding:30px 0; color:var(--ink-dim); font-size:0.82rem;}
+  footer .wrap{display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+
+  @media (max-width: 860px){
+    .cat-grid, .tier-grid, .pay-grid, .contact-grid{grid-template-columns:1fr 1fr;}
+    .tier-grid{grid-template-columns:1fr 1fr;}
+    nav{display:none;}
+  }
+  @media (max-width: 520px){
+    .cat-grid{grid-template-columns:1fr;}
+    .tier-grid{grid-template-columns:1fr;}
+    .pay-grid, .contact-grid{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;} *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo"><span class="logo-mark"></span> NexaMart</div>
+    <nav id="main-nav">
+      <a href="#categories">پلن‌ها</a>
+      <a href="#payment">پرداخت</a>
+      <a href="#contact">تماس</a>
+    </nav>
+    <button class="btn-nav-login" id="open-auth">ورود / ثبت‌نام</button>
+  </div>
+</header>
+
+<!-- ===== AUTH GATE (opens as a popup) ===== -->
+<div id="auth-gate">
+  <div class="auth-card">
+    <button class="close-modal" id="close-auth" aria-label="بستن">✕</button>
+
+    <form id="login-form">
+      <h2>ورود به حساب</h2>
+      <p class="sub">برای مشاهده پلن‌ها و خرید، وارد شو</p>
+      <div class="field">
+        <label for="login-email">ایمیل</label>
+        <input type="email" id="login-email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="login-pass">رمز عبور</label>
+        <input type="password" id="login-pass" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary">ورود</button>
+      <div class="auth-switch">
+        حساب نداری؟
+        <a href="#" class="btn-text" id="show-signup">ثبت‌نام کن</a>
+      </div>
+    </form>
+
+    <form id="signup-form">
+      <h2>ساخت حساب</h2>
+      <p class="sub">فقط اسم و ایمیلت رو وارد کن</p>
+      <div class="field">
+        <label for="signup-name">اسم</label>
+        <input type="text" id="signup-name" placeholder="نام شما" required>
+      </div>
+      <div class="field">
+        <label for="signup-email">ایمیل</label>
+        <input type="email" id="signup-email" placeholder="you@example.com" required>
+      </div>
+      <button type="submit" class="btn btn-primary">ثبت‌نام</button>
+      <div class="auth-switch">
+        حساب داری؟
+        <a href="#" class="btn-text" id="show-login">وارد شو</a>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div id="main-content" class="revealed">
+
+  <section class="hero-main">
+    <div class="wrap">
+      <span class="eyebrow"><span class="dot"></span> خوش اومدی</span>
+      <h1>پلن مناسب خودت رو انتخاب کن</h1>
+      <p>هر دسته رو که بزنی، مستقیم می‌ره به بخش قیمت‌ها و مدت‌های همون پلن.</p>
+    </div>
+  </section>
+
+  <section id="categories">
+    <div class="wrap">
+      <div class="cat-grid">
+        <div class="cat-card" onclick="document.getElementById('sec-porsor3at').scrollIntoView()">
+          <div class="ic">⚡</div>
+          <h4>پرسرعت</h4>
+          <p>سرعت بالا، بر اساس مدت زمان</p>
+        </div>
+        <div class="cat-card" onclick="document.getElementById('sec-melli').scrollIntoView()">
+          <div class="ic">🏠</div>
+          <h4>مخصوص نت ملی</h4>
+          <p>بر اساس حجم مصرفی</p>
+        </div>
+        <div class="cat-card" onclick="document.getElementById('sec-namahdod').scrollIntoView()">
+          <div class="ic">∞</div>
+          <h4>نامحدود</h4>
+          <p>بدون محدودیت حجم</p>
+        </div>
+        <div class="cat-card" onclick="document.getElementById('sec-vije').scrollIntoView()">
+          <div class="ic">★</div>
+          <h4>ویژه</h4>
+          <p>حجم بالا، چند کاربره</p>
+        </div>
+      </div>
+
+      <!-- پرسرعت -->
+      <div class="plan-section" id="sec-porsor3at">
+        <h3>⚡ پرسرعت</h3>
+        <p class="desc">بر اساس مدت زمان اشتراک — یک تا دو کاربر هم‌زمان</p>
+        <div class="tier-grid">
+          <div class="tier"><div class="t-name">۳۰ روز</div><div class="t-price">۱۶۰</div><div class="t-unit">هزار تومان</div><a href="order.html?plan=%D9%BE%D8%B1%D8%B3%D8%B1%D8%B9%D8%AA%20-%20%DB%B3%DB%B0%20%D8%B1%D9%88%D8%B2" class="btn btn-outline">انتخاب →</a></div>
+          <div class="tier"><div class="t-name">۲ ماهه</div><div class="t-price">۲۰۰</div><div class="t-unit">هزار تومان</div><a href="order.html?plan=%D9%BE%D8%B1%D8%B3%D8%B1%D8%B9%D8%AA%20-%20%DB%B2%20%D9%85%D8%A7%D9%87%D9%87" class="btn btn-outline">انتخاب →</a></div>
+          <div class="tier"><div class="t-name">۳ ماهه</div><div class="t-price">۳۰۰</div><div class="t-unit">هزار تومان</div><a href="order.html?plan=%D9%BE%D8%B1%D8%B3%D8%B1%D8%B9%D8%AA%20-%20%DB%B3%20%D9%85%D8%A7%D9%87%D9%87" class="btn btn-outline">انتخاب →</a></div>
+          <div class="tier"><div class="t-name">۱ ساله</div><div class="t-price">۳۵۰</div><div class="t-unit">هزار تومان</div><a href="order.html?plan=%D9%BE%D8%B1%D8%B3%D8%B1%D8%B9%D8%AA%20-%20%DB%B1%20%D8%B3%D8%A7%D9%84%D9%87" class="btn btn-outline">انتخاب →</a></div>
+        </div>
+      </div>
+
+      <!-- مخصوص نت ملی -->
+      <div class="plan-section" id="sec-melli">
+        <h3>🏠 مخصوص نت ملی</h3>
+        <p class="desc">بر اساس حجم مصرفی — یک تا دو کاربر هم‌زمان</p>
+        <div class="tier-grid">
+          <div class="tier"><div class="t-name">نیم گیگ</div><div class="t-price">۱۰۰</div><div class="t-unit">هزار تومان</div><a href="order.html?plan=%D9%85%D8%AE%D8%B5%D9%88%D8%B5%20%D9%86%D8%AA%20%D9%85%D9%84%DB%8C%20-%20%D9%86%DB%8C%D9%85%20%DA%AF%DB%8C%DA%AF" class="btn btn-outline">انتخاب →</a></div>
+          <div class="tier"><div class="t-name">۱ گیگ</div><div class="t-price">۲۰۰</div><div class="t-unit">هزار تومان</div><a href="order.html?plan=%D9%85%D8%AE%D8%B5%D9%88%D8%B5%20%D9%86%D8%AA%20%D9%85%D9%84%DB%8C%20-%20%DB%B1%20%DA%AF%DB%8C%DA%AF" class="btn btn-outline">انتخاب →</a></div>
+          <div class="tier"><div class="t-name">۲ گیگ</div><div class="t-price">۳۰۰</div><div class="t-unit">هزار تومان</div><a href="order.html?plan=%D9%85%D8%AE%D8%B5%D9%88%D8%B5%20%D9%86%D8%AA%20%D9%85%D9%84%DB%8C%20-%20%DB%B2%20%DA%AF%DB%8C%DA%AF" class="btn btn-outline">انتخاب →</a></div>
+          <div class="tier"><div class="t-name">۳ گیگ</div><div class="t-price">۳۰۰</div><div class="t-unit">هزار تومان</div><a href="order.html?plan=%D9%85%D8%AE%D8%B5%D9%88%D8%B5%20%D9%86%D8%AA%20%D9%85%D9%84%DB%8C%20-%20%DB%B3%20%DA%AF%DB%8C%DA%AF" class="btn btn-outline">انتخاب →</a></div>
+        </div>
+      </div>
+
+      <!-- نامحدود -->
+      <div class="plan-section" id="sec-namahdod">
+        <h3>∞ نامحدود</h3>
+        <p class="desc">بدون محدودیت حجم — یک تا دو کاربر هم‌زمان</p>
+        <div class="tier-grid" style="grid-template-columns:repeat(4,1fr);">
+          <div class="tier"><div class="t-name">۱ ماهه</div><div class="t-price">۳۰۰</div><div class="t-unit">هزار تومان</div><a href="order.html?plan=%D9%86%D8%A7%D9%85%D8%AD%D8%AF%D9%88%D8%AF%20-%20%DB%B1%20%D9%85%D8%A7%D9%87%D9%87" class="btn btn-outline">انتخاب →</a></div>
+        </div>
+      </div>
+
+      <!-- ویژه -->
+      <div class="plan-section" id="sec-vije">
+        <h3>★ ویژه</h3>
+        <p class="desc">۵۰۰۰ گیگ، دو ماهه</p>
+        <div class="tier-grid" style="grid-template-columns:repeat(4,1fr);">
+          <div class="tier"><div class="t-name">۲ ماهه / ۵۰۰۰ گیگ</div><div class="t-price">۵۰۰</div><div class="t-unit">هزار تومان</div><a href="order.html?plan=%D9%88%DB%8C%DA%98%D9%87%20-%20%DB%B2%20%D9%85%D8%A7%D9%87%D9%87%20/%20%DB%B5%DB%B0%DB%B0%DB%B0%20%DA%AF%DB%8C%DA%AF" class="btn btn-outline">انتخاب →</a></div>
+        </div>
+        <span class="users-note">تا ۱۰ کاربر هم‌زمان</span>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="payment">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="tag">پرداخت</span>
+        <h2>خرید در سه قدم ساده</h2>
+        <p>پلنت رو انتخاب کن — فرم سفارش توی یه صفحه‌ی جدا برات باز می‌شه.</p>
+      </div>
+      <div class="pay-grid">
+        <div class="pay-card">
+          <ol class="pay-steps">
+            <li><div><h4>پلن رو انتخاب کن</h4><p>از بخش پلن‌ها بالای صفحه.</p></div></li>
+            <li><div><h4>مبلغ رو واریز کن</h4><p>فقط به شبکه‌ی مشخص‌شده واریز کن.</p></div></li>
+            <li><div><h4>فرم سفارش رو پر کن</h4><p>فیش رو فقط از طریق تلگرام برامون بفرست.</p></div></li>
+          </ol>
+        </div>
+        <div class="pay-card">
+          <div class="wallet-box">
+            <div class="label">USDT — شبکه‌ی TRC20</div>
+            <div class="wallet-row">
+              <span class="wallet-addr" id="wallet">TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</span>
+              <button class="copy-btn" onclick="copyWallet()">کپی</button>
+            </div>
+          </div>
+          <div class="note"><strong>مهم:</strong> فقط از شبکه‌ی TRC20 استفاده کن.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="tag">تماس</span>
+        <h2>برای سفارش یا سوال، در ارتباط باش</h2>
+      </div>
+      <div class="contact-grid">
+        <a class="contact-card" href="https://t.me/yourusername" target="_blank" rel="noopener">
+          <div class="contact-icon">✈</div>
+          <div><h4>تلگرام</h4><span>@yourusername</span></div>
+        </a>
+        <a class="contact-card" href="mailto:you@example.com">
+          <div class="contact-icon">✉</div>
+          <div><h4>ایمیل</h4><span>you@example.com</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>© NexaMart — دسترسی آزاد به اینترنت</span>
+      <span>ساخته‌شده با ❤ برای اینترنتِ بدون مرز</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  const loginForm = document.getElementById('login-form');
+  const signupForm = document.getElementById('signup-form');
+  const authGate = document.getElementById('auth-gate');
+
+  document.getElementById('open-auth').addEventListener('click', ()=>{
+    authGate.classList.add('open');
+  });
+  document.getElementById('close-auth').addEventListener('click', ()=>{
+    authGate.classList.remove('open');
+  });
+  authGate.addEventListener('click', (e)=>{
+    if(e.target === authGate) authGate.classList.remove('open');
+  });
+
+  document.getElementById('show-signup').addEventListener('click', (e)=>{
+    e.preventDefault();
+    loginForm.style.display = 'none';
+    signupForm.style.display = 'block';
+  });
+  document.getElementById('show-login').addEventListener('click', (e)=>{
+    e.preventDefault();
+    signupForm.style.display = 'none';
+    loginForm.style.display = 'block';
+  });
+
+  function enterSite(){
+    authGate.classList.remove('open');
+  }
+
+  loginForm.addEventListener('submit', (e)=>{ e.preventDefault(); enterSite(); });
+  signupForm.addEventListener('submit', (e)=>{ e.preventDefault(); enterSite(); });
+
+  function copyWallet(){
+    const text = document.getElementById('wallet').textContent;
+    navigator.clipboard.writeText(text).then(()=>{
+      const btn = document.querySelector('.copy-btn');
+      const original = btn.textContent;
+      btn.textContent = 'کپی شد ✓';
+      setTimeout(()=>{ btn.textContent = original; }, 1800);
+    });
+  }
+</script>
+
+</body>
+</html>
